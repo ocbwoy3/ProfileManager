@@ -1,0 +1,26 @@
+export const T = {
+  dark:         '#0d0d0f',
+  surface:      '#161618',
+  raised:       '#1e1e20',
+  overlay:      '#252528',
+  borderSubtle: '#222224',
+  borderDef:    '#2a2a2d',
+  borderStrong: '#3a3a3e',
+  textPri:      '#e2e2e4',
+  textSec:      '#aaaaad',
+  textMut:      '#888888',
+  textDis:      '#555558',
+  accent:       '#7c6af7',
+  accentHover:  '#8f7ef8',
+  accentDim:    'rgba(124,106,247,0.15)',
+  accentBorder: 'rgba(124,106,247,0.6)',
+  success:      '#4c9f6f',
+  warning:      '#c4883a',
+  danger:       '#d45c5c',
+  info:         '#5b8dd9',
+  successDim:   'rgba(76,159,111,0.15)',
+  warningDim:   'rgba(196,136,58,0.15)',
+  dangerDim:    'rgba(212,92,92,0.15)',
+} as const;
+
+export const mono = '"JetBrains Mono", "Fira Mono", monospace';

@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProfileManager</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:      #0f0f13;
+      --surface: #1a1a24;
+      --border:  #2e2e40;
+      --accent:  #7c6af5;
+      --text:    #e8e8f0;
+      --muted:   #888899;
+    }
+
+    html, body {
+      height: 100%;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      user-select: none;
+    }
+
+    /* ── custom titlebar ───────────────────────────────────────────── */
+    #titlebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 36px;
+      padding: 0 12px 0 16px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    #titlebar-drag {
+      flex: 1;
+      height: 100%;
+      cursor: grab;
+    }
+    #titlebar-drag:active { cursor: grabbing; }
+
+    .titlebar-title {
+      font-size: .8rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: .05em;
+      pointer-events: none;
+    }
+
+    .wm-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .wm-btn {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      transition: filter .15s;
+    }
+    .wm-btn:hover { filter: brightness(1.3); }
+    .wm-btn.close    { background: #ff5f57; }
+    .wm-btn.minimize { background: #febc2e; }
+    .wm-btn.maximize { background: #28c840; }
+
+    /* ── content ───────────────────────────────────────────────────── */
+    #content {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: calc(100% - 36px);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2.5rem 3rem;
+      width: min(480px, 90vw);
+      text-align: center;
+      user-select: text;
+    }
+
+    h1 { font-size: 1.75rem; margin-bottom: .4rem; }
+    p.subtitle { color: var(--muted); margin-bottom: 2rem; font-size: .95rem; }
+
+    .row {
+      display: flex;
+      gap: .75rem;
+      margin-bottom: 1rem;
+    }
+
+    input {
+      flex: 1;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 1rem;
+      padding: .6rem 1rem;
+      outline: none;
+      transition: border-color .15s;
+    }
+    input:focus { border-color: var(--accent); }
+
+    button.action {
+      background: var(--accent);
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      cursor: pointer;
+      font-size: 1rem;
+      padding: .6rem 1.25rem;
+      transition: opacity .15s;
+    }
+    button.action:hover { opacity: .85; }
+
+    #output {
+      margin-top: 1.25rem;
+      min-height: 1.5rem;
+      color: var(--accent);
+      font-size: 1rem;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="titlebar">
+    <div class="wm-btns">
+      <button class="wm-btn close"    id="btn-close"   title="Close"></button>
+      <button class="wm-btn minimize" id="btn-minimize" title="Minimize"></button>
+      <button class="wm-btn maximize" id="btn-maximize" title="Maximize"></button>
+    </div>
+    <div id="titlebar-drag" data-tauri-drag-region></div>
+    <span class="titlebar-title">ProfileManager</span>
+  </div>
+
+  <div id="content">
+    <div class="card">
+      <h1>ProfileManager</h1>
+      <p class="subtitle">???</p>
+
+      <div class="row">
+        <input id="name-input" type="text" placeholder="Enter your name…" />
+        <button class="action" id="greet-btn">Greet</button>
+      </div>
+
+      <p id="output"></p>
+    </div>
+  </div>
+
+  <script type="module">
+    import { invoke }  from "https://unpkg.com/@tauri-apps/api@2/core";
+    import { getCurrentWindow } from "https://unpkg.com/@tauri-apps/api@2/window";
+
+    const win = getCurrentWindow();
+
+    document.getElementById("btn-close")   .addEventListener("click", () => win.close());
+    document.getElementById("btn-minimize").addEventListener("click", () => win.minimize());
+    document.getElementById("btn-maximize").addEventListener("click", async () =>
+      await win.isMaximized() ? win.unmaximize() : win.maximize()
+    );
+
+    const input  = document.getElementById("name-input");
+    const output = document.getElementById("output");
+    const btn    = document.getElementById("greet-btn");
+
+    async function greet() {
+      const name = input.value.trim() || "stranger";
+      output.textContent = await invoke("greet", { name });
+    }
+
+    btn.addEventListener("click", greet);
+    input.addEventListener("keydown", e => e.key === "Enter" && greet());
+  </script>
+</body>
+</html>
